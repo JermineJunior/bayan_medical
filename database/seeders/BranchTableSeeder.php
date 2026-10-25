@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Branch;
+use App\Models\Stock;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,6 +16,10 @@ class BranchTableSeeder extends Seeder
     {
         Branch::create([
             'name' => 'الفرع الرئيسي'
+        ]);
+
+        Stock::create([
+            'name' => 'المخزن الرئيسي'
         ]);
     }
 }

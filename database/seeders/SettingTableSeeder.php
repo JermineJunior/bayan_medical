@@ -21,3 +21,10 @@ class SettingTableSeeder extends Seeder
         ]);
     }
 }
+
+
+
+
+
+
+
