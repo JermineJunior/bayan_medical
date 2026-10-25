@@ -133,8 +133,6 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            let deletedProducts = [];
-
             document.getElementById('add-product').focus();
             $('select').select2();
             $('#cash_name').select2();
@@ -270,16 +268,7 @@
             $(document).on('click', '.remove-product', function() {
                 let currentRow = $(this).closest('tr');
                 let productId = currentRow.find('.product_id').val();
-                let originalQuantity = currentRow.find('.qty').data('qty');
-                let stockId = currentRow.find('.stock_id').data('stock_id');
-                let unitId = currentRow.find('.unit_id').data('unit_id');
                 addedProducts = addedProducts.filter(id => id !== productId);
-                deletedProducts.push({
-                    id: productId,
-                    qty: originalQuantity,
-                    stockId: stockId,
-                    unitId: unitId,
-                });
                 currentRow.remove();
             });
 
@@ -373,7 +362,6 @@
                 },
                 submitHandler: function(form) {
                     cleanNumbersBeforeSubmit();
-                    updateProductQty(deletedProducts);
                     form.submit();
                 }
             });
@@ -601,27 +589,5 @@
             });
         }
 
-        function updateProductQty(deletedProducts) {
-            if (deletedProducts.length > 0) {
-                $.ajax({
-                    url: '{{ route('product.updateQty') }}',
-                    type: "POST",
-                    data: {
-                        deleted_products: deletedProducts,
-                        _token: '{{ csrf_token() }}',
-                        stock_id: $('#stock_id').data('stock_id'),
-                    },
-                    success: function(response) {
-                        deletedProducts = []; // مسح المصفوفة بعد الحفظ
-                    },
-                    error: function(xhr) {
-                        notif({
-                            type: 'error',
-                            message: 'حدث خطأ أثنا�� تحديث الكمية'
-                        });
-                    }
-                });
-            }
-        }
     </script>
 @endsection

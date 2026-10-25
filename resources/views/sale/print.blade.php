@@ -307,6 +307,14 @@
                         <button class="btn btn-primary float-left mt-3 mr-2" id="print_Button" onclick="printDiv()">
                             <i class="mdi mdi-printer ml-1"></i> طبـاعة
                         </button>
+                        <a href="{{ route('sale_invoice.pdf', $sale_invoice->id) }}"
+                            class="btn btn-outline-danger float-left mt-3 mr-2 create_invoice">
+                            <i class="mdi mdi-file-pdf ml-1"></i> تحميل PDF
+                        </a>
+                        <a href="{{ route('sale_invoice.index') }}"
+                            class="btn btn-outline-secondary float-left mt-3 mr-2 create_invoice">
+                            <i class="mdi mdi-arrow-right ml-1"></i> رجوع للقائمة
+                        </a>
                         <a href="{{ route('sale_invoice.create') }}" class="btn btn-outline-primary float-left mt-3 mr-2 create_invoice">
                             <i class="mdi mdi-plus ml-1"></i> فاتورة مبيعات جديدة 
                         </a>
@@ -322,8 +330,10 @@
         function printDiv() {
             window.print();
         }
-        window.addEventListener('afterprint', function () {
-            window.location.href = '{{ route('sale_invoice.index') }}';
-        });
+        @if (request('new'))
+            window.addEventListener('afterprint', function () {
+                window.location.href = '{{ route('sale_invoice.index') }}';
+            });
+        @endif
     </script>
 @endsection

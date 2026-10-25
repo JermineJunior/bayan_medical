@@ -102,6 +102,12 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $stock->name }}</td>
                                         <td>
+                                            @can('قائمة المخازن')
+                                                <a href="{{ route('stock.show', $stock->id) }}"
+                                                    class="btn btn-outline-primary btn-sm ml-1" title="عرض الرصيد">
+                                                    <i class="fa fa-eye">
+                                                    </i></a>
+                                            @endcan
                                             @can('تعديل المخزن')
                                                 <a class="modal-effect btn btn-outline-success btn-sm"
                                                     data-effect="effect-super-scaled" data-toggle="modal" href="#editModal"

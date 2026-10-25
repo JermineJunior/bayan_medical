@@ -175,7 +175,7 @@ class SaleInvoiceContoller extends Controller
 
             DB::commit();
 
-            return redirect()->route('sale_invoice.print', $sale_invoice);
+            return redirect()->route('sale_invoice.print', [$sale_invoice, 'new' => 1]);
         } catch (\Exception $exception) {
             DB::rollback();
             return redirect()
