@@ -316,7 +316,7 @@
                                             @endforeach
                                         </select>
                                         <input type="text" name="cash_amount_total" id="cash_amount_total"
-                                            class="form-control" placeholder="المبلغ نقداً">
+                                            class="form-control" placeholder="المبلغ نقداً" ondblclick="payFullAmount(this)">
                                     </div>
                                 </div>
 
@@ -331,7 +331,7 @@
                                             @endforeach
                                         </select>
                                         <input type="text" name="bank_amount_total" id="bank_amount_total"
-                                            class="form-control" placeholder="المبلغ بالبنك">
+                                            class="form-control" placeholder="المبلغ بالبنك" ondblclick="payFullAmount(this)">
                                         <input type="text" name="transaction_no" id="transaction_no"
                                             class="form-control" placeholder="رقم العملية" style="display:none;">
                                     </div>
@@ -461,6 +461,18 @@
     <script src="{{ URL::asset('assets/plugins/form_validation/messages_ar.js') }}"></script>
 
     <script>
+        function payFullAmount(input) {
+            const total = $('#total').val();
+            if (!total || parseFloat(String(total).replace(/,/g, '')) <= 0) {
+                return;
+            }
+            const target = input.id === 'cash_amount_total' ? 'cash' : 'bank';
+            const $on = $(target === 'cash' ? '#cash_amount_total' : '#bank_amount_total');
+            const $off = $(target === 'cash' ? '#bank_amount_total' : '#cash_amount_total');
+            $off.val('').trigger('input');
+            $on.val(total).trigger('input');
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
 
             document.getElementById('add-product').focus();
