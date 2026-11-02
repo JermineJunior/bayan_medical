@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AccountingReportController;
 use App\Http\Controllers\BankContoller;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\DailyContoller;
@@ -159,6 +160,10 @@ Route::group(
         Route::get(uri: '/report/journal-entry/{id}', action: [ReportController::class, 'show_journalEntry'])->name(name: 'journalEntry.show');
         Route::get(uri: '/report/accounting-books', action: [ReportController::class, 'accountingBooks'])->name(name: 'accountingBooks.index');
         Route::post(uri: '/report/accounting-books', action: [ReportController::class, 'show_accountingBooks'])->name(name: 'accountingBooks.show');
+        // Accounting reports: trial balance and general ledger
+        Route::get(uri: 'trial-balance', action: [AccountingReportController::class, 'trialBalance'])->name(name: 'trialBalance.index');
+        Route::get(uri: 'ledger', action: [AccountingReportController::class, 'ledgerIndex'])->name(name: 'ledger.index');
+        Route::get(uri: 'ledger/show', action: [AccountingReportController::class, 'ledgerShow'])->name(name: 'ledger.show');
         Route::get(uri: '/report/product/price', action: [ReportController::class, 'select_representative'])->name(name: 'select.representative');
         Route::post(uri: '/report/product/price', action: [ReportController::class, 'price'])->name(name: 'product.price');
         // Daily , Compound and Opening Rotes

@@ -246,6 +246,8 @@
                 'تقرير دفتر اليومية',
                 'تقرير القيود',
                 'الدفاتر المحاسبية',
+                'ميزان المراجعة',
+                'دفتر الاستاذ',
                 ])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#"><svg
@@ -534,6 +536,14 @@
                                     <li><a class="sub-slide-item" href="{{ route('accountingBooks.index') }}"> الدفاتر
                                             المحاسبية </a></li>
                                 @endcan
+                                @can('ميزان المراجعة')
+                                    <li><a class="sub-slide-item" href="{{ route('trialBalance.index') }}"> ميزان المراجعة
+                                        </a></li>
+                                @endcan
+                                @can('دفتر الاستاذ')
+                                    <li><a class="sub-slide-item" href="{{ route('ledger.index') }}"> دفتر الاستاذ </a>
+                                    </li>
+                                @endcan
                                 {{--  <li><a class="slide-item" href="{{ url('/' . $page='Operation') }}">الارصدة الافتتاحية </a></li>   --}}
                             </ul>
                         </li>
@@ -552,6 +562,8 @@
                 'تقرير دفتر اليومية',
                 'تقرير القيود',
                 'الدفاتر المحاسبية',
+                'ميزان المراجعة',
+                'دفتر الاستاذ',
                 'المستوى الاول',
                 'المستوى الثاني',
                 'المستوى
