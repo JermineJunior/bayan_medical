@@ -67,6 +67,16 @@
                     </a>
                 </li>
             @endcan
+            @can('لوحة المالية')
+                <li class="slide">
+                    <a class="side-menu__item" href="{{ route('finance.dashboard') }}"><svg
+                            xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24">
+                            <path d="M3 17h2v-6H3v6zm4 0h2V7H7v10zm4 0h2v-4h-2v4zm4 0h2V4h-2v13zm4 0h2v-8h-2v8z" />
+                        </svg>
+                        <span class="side-menu__label">لوحة المالية</span>
+                    </a>
+                </li>
+            @endcan
             @canany(['قائمة الشركات', 'قائمة الفروع', 'قائمة الوحدات', 'قائمة البنوك', 'قائمة الخزن', 'قائمة العملات'])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="#"><svg xmlns="http://www.w3.org/2000/svg"

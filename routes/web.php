@@ -29,6 +29,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CurenceyController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\FinanceDashboardController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SaleInvoiceContoller;
 use App\Http\Controllers\RepresentativeController;
@@ -46,6 +47,8 @@ Auth::routes();
 Route::get('/', [HomeController::class, 'index'])
     ->name('welcome')
     ->middleware(['auth', CheckSession::class]);
+
+Route::get('/finance-dashboard', [FinanceDashboardController::class, 'index'])->name('finance.dashboard')->middleware(['auth', CheckSession::class]);
 
 Route::group(
     attributes: ['prefix' => 'admin', 'middleware' => ['auth']],

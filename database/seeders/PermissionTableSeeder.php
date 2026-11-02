@@ -16,6 +16,7 @@ class PermissionTableSeeder extends Seeder
     {
         $permissions = [
             'الرئيسية',
+            'لوحة المالية',
             'قائمة الشركات',
             'قائمة الفروع',
             'قائمة المخازن',

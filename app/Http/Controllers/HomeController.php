@@ -17,6 +17,10 @@ class HomeController extends Controller
      */
     public function index()
     {
+        if (!auth()->user()->can('الرئيسية') && auth()->user()->can('لوحة المالية')) {
+            return redirect()->route('finance.dashboard');
+        }
+
         $arabicMonths = [
             1 => 'يناير',
             2 => 'فبراير',

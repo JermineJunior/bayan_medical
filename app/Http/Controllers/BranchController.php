@@ -55,6 +55,8 @@ class BranchController extends Controller
         $user = Auth::user();
         if ($user->can('الرئيسية')) {
             return redirect()->route('welcome');
+        } elseif ($user->can('لوحة المالية')) {
+            return redirect()->route('finance.dashboard');
         } elseif ($user->can('قائمة الشركات')) {
             return redirect()->route('category.index');
         } elseif ($user->can('قائمة الوحدات')) {
