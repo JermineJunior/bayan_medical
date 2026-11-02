@@ -151,6 +151,8 @@ Route::group(
         Route::get(uri: 'select2/customer', action: [CustomerController::class, 'select2'])->name(name: 'select2.customer');
         Route::get(uri: 'select2/supplier', action: [SupplierController::class, 'select2'])->name(name: 'select2.supplier');
         Route::get(uri: 'select2/stock', action: [StockController::class, 'select2'])->name(name: 'select2.stock');
+        // Reports menu
+        Route::view('reports', 'reports.index')->name('reports.index');
         // Report Route
         Route::get(uri: '/account-statement', action: [ReportController::class, 'create_statement'])->name(name: 'account.statement');
         Route::post(uri: '/account-statement', action: [ReportController::class, 'show_statement'])->name(name: 'account.statement.show');
