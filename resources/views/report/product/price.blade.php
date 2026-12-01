@@ -49,7 +49,7 @@
         /* اسم الشركة */
         .header h1 {
             margin: 0;
-            font-size: 30px;
+            font-size: 29px;
             font-weight: bold;
             text-align: center;
             color: #0d47a1;
@@ -98,7 +98,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 30px;
+            margin-bottom: 29px;
         }
 
         .price-table,
@@ -153,9 +153,22 @@
             text-align: center;
         }
 
+        /* تمرير أفقي للجدول على الموبايل */
+        .price-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (max-width: 767px) {
+            .price-table {
+                min-width: 720px;
+            }
+        }
+
         @media print {
             @page {
-                size: A4 portrait;
+                size: A4 landscape;
                 margin: 8mm;
 
                 @bottom-center {
@@ -240,7 +253,7 @@
             }
 
             #print .header h1 {
-                font-size: 30px !important;
+                font-size: 28px !important;
             }
 
             #print .date-wrap {
@@ -248,13 +261,13 @@
             }
 
             #print .date-box {
-                font-size: 17px !important;
-                padding: 3px 14px !important;
+                font-size: 28px !important;
+                padding: 4px 16px !important;
             }
 
             #print .info-strip {
-                font-size: 16px !important;
-                padding: 3px 6px !important;
+                font-size: 29px !important;
+                padding: 4px 8px !important;
                 margin-top: 3px !important;
             }
 
@@ -266,26 +279,76 @@
 
             #print .price-table thead th,
             #print .price-table tr.column_head th {
-                font-size: 16px !important;
+                font-size: 29px !important;
                 font-weight: bold !important;
             }
 
             #print .price-table td {
-                font-size: 14px !important;
+                font-size: 28px !important;
             }
 
             #print .price-table td.product-name,
             #print .price-table td.product-generic {
-                font-size: 14px !important;
+                font-size: 28px !important;
                 font-weight: bold !important;
             }
 
             #print .price-table td.product-price {
-                font-size: 15px !important;
+                font-size: 27px !important;
             }
 
             #print .price-table td.company_name {
-                font-size: 14px !important;
+                font-size: 28px !important;
+            }
+
+            /* تكبير الخطوط عند الطباعة من الموبايل */
+            html.print-mobile #print .header h1 {
+                font-size: 29px !important;
+            }
+
+            html.print-mobile #print .date-box {
+                font-size: 29px !important;
+                padding: 5px 18px !important;
+            }
+
+            html.print-mobile #print .info-strip {
+                font-size: 29px !important;
+                padding: 5px 8px !important;
+            }
+
+            html.print-mobile #print .price-table th,
+            html.print-mobile #print .price-table td {
+                font-size: 29px !important;
+                padding: 5px 7px !important;
+                line-height: 1.35 !important;
+            }
+
+            html.print-mobile #print .price-table thead th,
+            html.print-mobile #print .price-table tr.column_head th {
+                font-size: 29px !important;
+            }
+
+            html.print-mobile #print .price-table td.product-name,
+            html.print-mobile #print .price-table td.product-generic {
+                font-size: 29px !important;
+            }
+
+            html.print-mobile #print .price-table td.product-price {
+                font-size: 29px !important;
+            }
+
+            html.print-mobile #print .price-table td.company_name {
+                font-size: 29px !important;
+            }
+
+            .price-table-wrap {
+                overflow: visible !important;
+            }
+
+            .price-table {
+                min-width: 0 !important;
+                width: 100% !important;
+                table-layout: fixed !important;
             }
         }
     </style>
@@ -340,8 +403,9 @@
                     $colspan = $show_expiry ? 7 : 6;
                     $widths = $show_expiry ? [5, 30, 26, 11, 10, 10, 8] : [5, 30, 37, 10, 10, 8];
                 @endphp
-                <table class="price-table">
-                    <colgroup>
+                <div class="price-table-wrap">
+                    <table class="price-table">
+                        <colgroup>
                         @foreach ($widths as $width)
                             <col style="width: {{ $width }}%">
                         @endforeach
@@ -398,7 +462,8 @@
                             @endforeach
                         @endforeach
                     </tbody>
-                </table>
+                    </table>
+                </div>
                 <button class="btn btn-primary float-left mt-3 mr-2" id="print_Button" onclick="printDiv()">
                     <i class="mdi mdi-printer ml-1"></i> طبـاعة </button>
             </div>
@@ -411,7 +476,24 @@
 
 @section('js')
     <script>
+        function isMobilePrint() {
+            return window.matchMedia('(max-width: 767px)').matches;
+        }
+
+        window.addEventListener('beforeprint', function() {
+            if (isMobilePrint()) {
+                document.documentElement.classList.add('print-mobile');
+            }
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.documentElement.classList.remove('print-mobile');
+        });
+
         function printDiv() {
+            if (isMobilePrint()) {
+                document.documentElement.classList.add('print-mobile');
+            }
             window.print();
         }
     </script>
