@@ -114,6 +114,10 @@
                                         <td>{{ number_format($expense->cach_name + $expense->bank_name, 2) }}</td>
                                         <td>{{ $expense->note }}</td>
                                         <td>
+                                            <a class="btn btn-outline-info btn-sm"
+                                                href="{{ route('expense.show', $expense->id) }}" title="طباعة">
+                                                <i class="fa fa-print"></i>
+                                            </a>
                                             @can('تعديل مصروف')
                                                 <a class="modal-effect btn btn-outline-success btn-sm"
                                                     data-effect="effect-super-scaled" data-toggle="modal" href="#editModal"
@@ -158,6 +162,11 @@
                     <form action="{{ route('expense.store') }}" method="post" id="formStore">
                         @csrf
                         <div class="modal-body">
+                            <div class="form-group">
+                                <label for="constant_number_add">رقم القيد</label>
+                                <input type="text" id="constant_number_add" value="{{ $constant_number }}" readonly
+                                    class="form-control">
+                            </div>
                             <div class="form-group">
                                 <span class="tx-danger">*</span><label for="madin">اسم الحساب</label>
                                 <select name="madin" class="form-control" required style="width: 100%">

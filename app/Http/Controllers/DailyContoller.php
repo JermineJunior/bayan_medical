@@ -15,59 +15,53 @@ class DailyContoller extends Controller
 {
     public function index(): View
     {
-        // فقط السطور المدين، لتجنب التكرار
+        $constantNumbers = Restriction::where('branch_id', session('branch_id'))
+            ->whereIn('type', [5, 6])
+            ->select('constant_number')
+            ->groupBy('constant_number')
+            ->orderByDesc('constant_number')
+            ->paginate(15);
+
         $restrictions = Restriction::with(['tree4', 'user'])
             ->where('branch_id', session('branch_id'))
             ->whereIn('type', [5, 6])
-            ->orderByDesc('id')
-            ->get();
+            ->whereIn('constant_number', $constantNumbers->pluck('constant_number'))
+            ->orderBy('id')
+            ->get()
+            ->groupBy('constant_number');
 
-        // نجمع القيود بحسب رقم المعاملة
-        $grouped = $restrictions->where('branch_id',session('branch_id'))->groupBy('constant_number');
+        $results = $constantNumbers->getCollection()->map(function ($row) use ($restrictions) {
+            $group = $restrictions->get($row->constant_number, collect());
+            $madinAccounts = [];
+            $dainAccounts = [];
 
-        $results = $grouped
-            ->map(function ($group) {
-                // كل عناصر هذا القيد
-                $madinAccounts = [];
-                $dainAccounts = [];
-                $id = null;
-                $date = null;
-                $user = null;
-                $type = null;
-                $node = null;
-                $constant_number = null;
-
-                foreach ($group as $entry) {
-                    $name = $entry->tree4->tree4_name ?? '';
-                    if ($entry->madin > 0) {
-                        $madinAccounts[] = $name . ' (' . number_format($entry->madin, 2) . ')';
-                    }
-                    if ($entry->dain > 0) {
-                        $dainAccounts[] = $name . ' (' . number_format($entry->dain, 2) . ')';
-                    }
-                    $id = $entry->id;
-                    $date = $entry->date;
-                    $user = $entry->user->name ?? '';
-                    $type = $entry->type;
-                    $node = $entry->node;
-                    $constant_number = $entry->constant_number;
+            foreach ($group as $entry) {
+                $name = $entry->tree4->tree4_name ?? '';
+                if ($entry->madin > 0) {
+                    $madinAccounts[] = $name . ' (' . number_format($entry->madin, 2) . ')';
                 }
+                if ($entry->dain > 0) {
+                    $dainAccounts[] = $name . ' (' . number_format($entry->dain, 2) . ')';
+                }
+            }
 
-                return (object) [
-                    'id' => $id,
-                    'constant_number' => $constant_number,
-                    'date' => $date,
-                    'madin_name' => implode(' + ', $madinAccounts),
-                    'dain_name' => implode(' + ', $dainAccounts),
-                    'user' => $user,
-                    'type' => $type,
-                    'node' => $node,
-                    'price' => $group->sum('madin') ?? $group->sum('dain'),
-                ];
-            })
-            ->values(); // ترتيب النتائج
+            return (object) [
+                'id' => $group->first()->id ?? null,
+                'constant_number' => $row->constant_number,
+                'date' => $group->first()->date ?? null,
+                'madin_name' => implode(' + ', $madinAccounts),
+                'dain_name' => implode(' + ', $dainAccounts),
+                'user' => $group->first()->user->name ?? '',
+                'type' => $group->first()->type ?? null,
+                'node' => $group->first()->node ?? null,
+                'price' => $group->sum('madin') ?: $group->sum('dain'),
+            ];
+        });
 
-        return view('daily.index', ['operations' => $results]);
+        $constantNumbers->setCollection($results);
+        $operations = $constantNumbers;
+
+        return view('daily.index', ['operations' => $operations]);
     }
 
     public function create(): View

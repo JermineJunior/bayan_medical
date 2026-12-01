@@ -41,6 +41,10 @@
                                 <td>#{{ $expense->id }}</td>
                             </tr>
                             <tr>
+                                <td><strong>رقم القيد:</strong></td>
+                                <td>#{{ $constant_number ?? '-' }}</td>
+                            </tr>
+                            <tr>
                                 <td><strong>التاريخ:</strong></td>
                                 <td>{{ $expense->date }}</td>
                             </tr>

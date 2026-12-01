@@ -111,15 +111,17 @@
                                                     <i class="fa fa-edit">
                                                     </i>&nbsp;&nbsp;تعديل </i></a>
                                             @endcan
-                                            {{-- @can('حذف نشاط')
-                                                <a class="modal-effect btn btn-outline-danger btn-sm" data-target="#deleteModal"
-                                                    data-toggle="modal" href="#modaldemo5" data-id="{{ $tree->id }}"
-                                                    data-tree4_name="{{ $tree->tree4_name }}"
-                                                    data-tree4_code="{{ $tree->tree4_code }}"
-                                                    data-tree3_name="{{ $tree->tree3->tree3_name }}" title="تعديل">
-                                                    <i class="fa fa-trash">
-                                                    </i>&nbsp;&nbsp;حذف </i></a>
-                                            @endcan --}}
+                                            @can('حذف نشاط')
+                                                <form action="{{ route('tree4.destroy', $tree->id) }}" method="POST"
+                                                    class="d-inline"
+                                                    onsubmit='return confirmAccountDelete(@js($tree->tree4_name), {{ $tree->sub_accounts_count }});'>
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-outline-danger btn-sm" type="submit">
+                                                        <i class="fa fa-trash"></i>&nbsp;&nbsp;حذف
+                                                    </button>
+                                                </form>
+                                            @endcan
                                         </td>
 
                                     </tr>
@@ -199,32 +201,11 @@
             </div>
         </div>
         <!-- End Basic modal -->
-        <!-- row closed -->
-    </div>
-    {{-- // modal delete alert    --}}
-    <div class="modal" id="deleteModal">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content tx-size-sm">
-                <div class="modal-body tx-center pd-y-20 pd-x-20">
-                    <button aria-label="Close" class="close" data-dismiss="modal" type="button"><span
-                            aria-hidden="true">&times;</span></button> <i
-                        class="icon icon ion-ios-close-circle-outline tx-100 tx-danger lh-1 mg-t-20 d-inline-block"></i>
-                    <form id="delete_tree4" action="tree4/destroy" method="post">
-                        @csrf
-                        @method('DELETE')
-                        <input type="hidden" id="id_del" name="id" class="form-control">
-                        <h4 class="tx-danger mg-b-20">هل تريد حذف هذا السجل بالفعل ؟</h4>
-                        <input type="hidden" id="tree4_name_del" readonly name="tree4_name" class="form-control">
-                        <p class="mg-b-20 mg-x-20">في حالة الموافقة لا يمكنك التراجع عن هذا الاجراء !</p>
-                        <button class="btn ripple btn-danger pd-x-25" type="submit">نعم , حذف السجل</button>
-                        <button class="btn ripple btn-secondary" data-dismiss="modal" type="button">إلغاء</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    </div>
 
+    </div>
+    </div>
+    <!-- row closed -->
+    </div>
     <!-- Container closed -->
     </div>
     <!-- main-content closed -->
@@ -255,6 +236,14 @@
     <script src="{{ URL::asset('assets/plugins/notify/js/notifIt.js') }}"></script>
     <script src="{{ URL::asset('assets/plugins/notify/js/notifit-custom.js') }}"></script>
     <script>
+        function confirmAccountDelete(name, subAccounts) {
+            if (subAccounts > 0) {
+                return confirm('سيتم حذف ' + name + ' و' + subAccounts + ' من الحسابات الفرعية. هل تريد المتابعة؟');
+            }
+
+            return confirm('هل تريد حذف هذا الحساب بالفعل؟');
+        }
+
         $('#editModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget)
             var id = button.data('id')
@@ -268,22 +257,6 @@
             modal.find('.modal-body #tree3_name_ed').val(tree3_name);
             modal.find('.modal-body #tree4_code_ed').val(tree4_code);
             modal.find('.modal-body #tree4_name_ed').val(tree4_name);
-
-        });
-
-        $('#deleteModal').on('show.bs.modal', function(event) {
-            var button = $(event.relatedTarget)
-            var id = button.data('id')
-            var tree3_name = button.data('tree3_name')
-            var tree4_code = button.data('tree4_code')
-            var tree4_name = button.data('tree4_name')
-
-            var modal = $(this)
-            $('#delete_tree4').attr('action', '{{ route('tree4.destroy', ':id') }}'.replace(':id', id));
-            modal.find('.modal-body #id_del').val(id);
-            modal.find('.modal-body #tree3_name_del').val(tree3_name);
-            modal.find('.modal-body #tree4_code_del').val(tree4_code);
-            modal.find('.modal-body #tree4_name_del').val(tree4_name);
 
         });
 

@@ -59,6 +59,16 @@
                             }
                         </script>
                     @endif
+                    @if (session()->has('success_deleted'))
+                        <script>
+                            window.onload = function() {
+                                notif({
+                                    msg: " تم حذف الحساب بنجاح",
+                                    type: "success"
+                                })
+                            }
+                        </script>
+                    @endif
                     <div class="col-sm-6 col-md-4 col-xl-12 mg-t-20">
                         <div class="d-flex justify-content-between gap-2">
                             @can('اضافة نشاط')
@@ -100,6 +110,17 @@
                                                     data-tree2_name="{{ $tree->tree2->tree2_name }}" title="تعديل">
                                                     <i class="fa fa-edit">
                                                     </i>&nbsp;&nbsp;تعديل </i></a>
+                                            @endcan
+                                            @can('حذف نشاط')
+                                                <form action="{{ route('tree3.destroy', $tree->id) }}" method="POST"
+                                                    class="d-inline"
+                                                    onsubmit='return confirmAccountDelete(@js($tree->tree3_name), {{ $tree->sub_accounts_count }});'>
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="btn btn-outline-danger btn-sm" type="submit">
+                                                        <i class="fa fa-trash"></i>&nbsp;&nbsp;حذف
+                                                    </button>
+                                                </form>
                                             @endcan
                                         </td>
 
@@ -212,6 +233,14 @@
     <script src="{{ URL::asset('assets/plugins/notify/js/notifIt.js') }}"></script>
     <script src="{{ URL::asset('assets/plugins/notify/js/notifit-custom.js') }}"></script>
     <script>
+        function confirmAccountDelete(name, subAccounts) {
+            if (subAccounts > 0) {
+                return confirm('سيتم حذف ' + name + ' و' + subAccounts + ' من الحسابات الفرعية. هل تريد المتابعة؟');
+            }
+
+            return confirm('هل تريد حذف هذا الحساب بالفعل؟');
+        }
+
         $('#modaldemo8').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget)
             var id = button.data('id')

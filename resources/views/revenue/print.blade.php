@@ -78,6 +78,10 @@
                                         <td>#{{ $revenue->id }}</td>
                                     </tr>
                                     <tr>
+                                        <td><strong>رقم القيد:</strong></td>
+                                        <td>#{{ $constant_number ?? '-' }}</td>
+                                    </tr>
+                                    <tr>
                                         <td><strong>التاريخ:</strong></td>
                                         <td>{{ $revenue->created_at->format('Y-m-d') }}</td>
                                     </tr>

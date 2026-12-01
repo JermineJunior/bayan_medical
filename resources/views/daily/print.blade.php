@@ -35,7 +35,7 @@
 
                         <table style="width: 100%; border-collapse: collapse; font-size: 18px;">
                             <tr>
-                                <td><strong>رقم الإيصال:</strong></td>
+                                <td><strong>رقم القيد:</strong></td>
                                 <td>#{{ $restrictions->first()->constant_number }}</td>
                             </tr>
                             <tr>

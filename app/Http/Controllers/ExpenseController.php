@@ -20,7 +20,8 @@ class ExpenseController extends Controller
         $banks = Tree4::where('tree3_code', 1203)->get();
         $safes = Tree4::where('tree3_code', 1202)->get();
         $madins = Tree4::whereNot('tree3_code',1205)->get();
-        return view('expense.index', compact('expenses', 'madins', 'banks', 'safes'));
+        $constant_number = Restriction::where('branch_id', session('branch_id'))->max('constant_number') + 1;
+        return view('expense.index', compact('expenses', 'madins', 'banks', 'safes', 'constant_number'));
     }
 
     public function store(StoreExpenseRequest $request): RedirectResponse|View
@@ -66,7 +67,8 @@ class ExpenseController extends Controller
 
     public function show(Expense $expense): View
     {
-        return view('expense.print', compact('expense'));
+        $constant_number = Restriction::where('expense_id', $expense->id)->value('constant_number');
+        return view('expense.print', compact('expense', 'constant_number'));
     }
 
     public function update(UpdateExpenseRequest $request, Expense $expense): RedirectResponse|View

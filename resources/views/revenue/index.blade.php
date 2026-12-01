@@ -186,6 +186,11 @@
                         @csrf
                         <div class="modal-body">
                             <div class="form-group">
+                                <label for="constant_number_add">رقم القيد</label>
+                                <input type="text" id="constant_number_add" value="{{ $constant_number }}" readonly
+                                    class="form-control">
+                            </div>
+                            <div class="form-group">
                                 <span class="tx-danger">*</span><label for="dain">اسم الحساب</label>
                                 <select name="dain" class="form-control dain" required style="width: 100%">
                                     <option value="">اختر الحساب</option>

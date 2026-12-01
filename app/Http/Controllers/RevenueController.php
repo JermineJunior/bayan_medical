@@ -22,7 +22,8 @@ class RevenueController extends Controller
         $safes = Tree4::where('tree3_code', 1202)->get();
         $dains = Tree4::where('tree3_code',1205)->get(); // pharmacies only(customers)
         $representatives = Tree4::where('tree3_code', 1206)->get();
-        return view('revenue.index', compact('revenues', 'dains', 'banks', 'safes', 'representatives'));
+        $constant_number = Restriction::where('branch_id', session('branch_id'))->max('constant_number') + 1;
+        return view('revenue.index', compact('revenues', 'dains', 'banks', 'safes', 'representatives', 'constant_number'));
     }
 
     public function store(StoreRevenueRequest $request): View|RedirectResponse
@@ -80,7 +81,8 @@ class RevenueController extends Controller
     public function show(Revenue $revenue): View
     {
         $revenue->load('allocations.saleInvoice');
-        return view('revenue.print', compact('revenue'));
+        $constant_number = Restriction::where('revenue_id', $revenue->id)->value('constant_number');
+        return view('revenue.print', compact('revenue', 'constant_number'));
     }
 
     public function update(UpdateRevenueRequest $request, Revenue $revenue): RedirectResponse|View

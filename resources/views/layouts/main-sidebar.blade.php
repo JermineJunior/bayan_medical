@@ -266,7 +266,8 @@
                             <li><a class="slide-item" href="{{ route('daily.create') }}">قيود مالية اخرى</a></li>
                         @endcan
                         @can('القيود المركبة')
-                            <li><a class="slide-item" href="{{ route('compound.create') }}">القيود المركبة </a></li>
+                            <li><a class="slide-item" href="{{ route('compound.index') }}">قائمة القيود المركبة</a></li>
+                            <li><a class="slide-item" href="{{ route('compound.create') }}">إضافة قيد مركب</a></li>
                         @endcan
                         @can('تحويل العملات')
                             <li><a class="slide-item" href="{{ route('currency-transfer.create') }}">تحويل العملات </a></li>

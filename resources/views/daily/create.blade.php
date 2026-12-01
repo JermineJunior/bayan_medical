@@ -78,9 +78,11 @@
                                 class="form-horizontal form-label-left">
                                 @csrf
                                 <div class="col-xl-12">
-                                    {{--  <span class="tx-danger">*</span><label for="inputName" class="control-label"> رقم القيد</label>  --}}
-                                    <input required type="hidden" value="{{ $constant_number }}" name="constant_number"
-                                        class="form-control" title="يرجي ادخال إسم الحساب">
+                                    <div class="form-group">
+                                        <label for="constant_number" class="control-label"> رقم القيد</label>
+                                        <input required type="text" value="{{ $constant_number }}" name="constant_number"
+                                            class="form-control" readonly>
+                                    </div>
                                 </div>
 
                                 <div class="row">

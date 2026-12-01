@@ -143,9 +143,13 @@ Route::group(
         Route::get('/sale_invoice/{id}/pdf', [SaleInvoiceContoller::class, 'generatePDF'])->name('sale_invoice.pdf');
         // Tree Route For Account
         Route::resource(name: 'tree1', controller: Tree1Controller::class)->only(methods: ['index', 'store', 'update']);
+        Route::delete(uri: 'tree1/{tree1}', action: [Tree1Controller::class, 'destroy'])->name(name: 'tree1.destroy')->middleware('permission:حذف نشاط');
         Route::resource(name: 'tree2', controller: Tree2Controller::class)->only(methods: ['index', 'store', 'update']);
+        Route::delete(uri: 'tree2/{tree2}', action: [Tree2Controller::class, 'destroy'])->name(name: 'tree2.destroy')->middleware('permission:حذف نشاط');
         Route::resource(name: 'tree3', controller: Tree3Controller::class)->only(methods: ['index', 'store', 'update']);
-        Route::resource(name: 'tree4', controller: Tree4Controller::class)->except(methods: ['create', 'edit', 'show']);
+        Route::delete(uri: 'tree3/{tree3}', action: [Tree3Controller::class, 'destroy'])->name(name: 'tree3.destroy')->middleware('permission:حذف نشاط');
+        Route::resource(name: 'tree4', controller: Tree4Controller::class)->only(methods: ['index', 'store', 'update']);
+        Route::delete(uri: 'tree4/{tree4}', action: [Tree4Controller::class, 'destroy'])->name(name: 'tree4.destroy')->middleware('permission:حذف نشاط');
 
         Route::get('/tree4/filter', [Tree4Controller::class, 'filter'])->name('tree4.filter');
 

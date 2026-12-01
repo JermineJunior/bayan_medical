@@ -187,7 +187,7 @@
                 {{--  card table   --}}
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table text-md-nowrap" id="example1">
+                        <table class="table text-md-nowrap" id="dailyTable">
                             <thead>
                                 <tr>
                                     <th>نوع القيد</th>
@@ -207,7 +207,11 @@
                                         <td>{{ $operation->date }}</td>
                                         <td>{{ $operation->node }}</td>
                                         <td>
-                                            <a href="{{ route('compound.edit', $operation->id) }}"
+                                            <a href="{{ route('daily.show', $operation->constant_number) }}"
+                                                class="btn btn-outline-info btn-sm" title="طباعة">
+                                                <i class="fa fa-print"></i>&nbsp;&nbsp;طباعة
+                                            </a>
+                                            <a href="{{ $operation->type == 5 ? route('daily.edit', $operation->id) : route('compound.edit', $operation->id) }}"
                                                 class="btn btn-outline-success btn-sm"><i
                                                     class="fa fa-edit"></i>&nbsp;&nbsp;تعديل</a>
                                             <a class="modal-effect btn btn-outline-danger btn-sm" data-target="#deleteModal"
@@ -226,6 +230,10 @@
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <div class="d-flex justify-content-center">
+                        {{ $operations->links('pagination::bootstrap-4') }}
                     </div>
                 </div>
             </div>
@@ -330,7 +338,7 @@
             let type = button.data('type');
             let modal = $(this);
             if (type == 5) {
-                $('#deleteForm').attr('action', '{{ route('daily.destroy', ':type') }}'.replace(':id', id));
+                $('#deleteForm').attr('action', '{{ route('daily.destroy', ':id') }}'.replace(':id', id));
             } else if (type == 6) {
                 $('#deleteForm').attr('action', '{{ route('compound.destroy', ':id') }}'.replace(':id', id));
             }

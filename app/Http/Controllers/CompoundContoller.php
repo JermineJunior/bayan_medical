@@ -13,6 +13,56 @@ use App\Http\Requests\Compound\StoreCompoundRequest;
 
 class CompoundContoller extends Controller
 {
+    public function index(): View
+    {
+        $constantNumbers = Restriction::where('branch_id', session('branch_id'))
+            ->where('type', 6)
+            ->select('constant_number')
+            ->groupBy('constant_number')
+            ->orderByDesc('constant_number')
+            ->paginate(15);
+
+        $restrictions = Restriction::with(['tree4', 'user'])
+            ->where('branch_id', session('branch_id'))
+            ->where('type', 6)
+            ->whereIn('constant_number', $constantNumbers->pluck('constant_number'))
+            ->orderBy('id')
+            ->get()
+            ->groupBy('constant_number');
+
+        $operations = $constantNumbers->getCollection()->map(function ($row) use ($restrictions) {
+            $group = $restrictions->get($row->constant_number, collect());
+            $madinAccounts = [];
+            $dainAccounts = [];
+
+            foreach ($group as $entry) {
+                $name = $entry->tree4->tree4_name ?? '';
+                if ($entry->madin > 0) {
+                    $madinAccounts[] = $name . ' (' . number_format($entry->madin, 2) . ')';
+                }
+                if ($entry->dain > 0) {
+                    $dainAccounts[] = $name . ' (' . number_format($entry->dain, 2) . ')';
+                }
+            }
+
+            return (object) [
+                'id' => $group->first()->id ?? null,
+                'constant_number' => $row->constant_number,
+                'date' => $group->first()->date ?? null,
+                'madin_name' => implode(' + ', $madinAccounts),
+                'dain_name' => implode(' + ', $dainAccounts),
+                'user' => $group->first()->user->name ?? '',
+                'node' => $group->first()->node ?? null,
+                'price' => $group->sum('madin') ?: $group->sum('dain'),
+            ];
+        });
+
+        $constantNumbers->setCollection($operations);
+        $operations = $constantNumbers;
+
+        return view('compound.index', compact('operations'));
+    }
+
     public function create(): View
     {
         $constant_number = Restriction::where('branch_id', session('branch_id'))->max('constant_number') + 1;

@@ -7,6 +7,8 @@ use App\Models\Tree4;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 use Illuminate\Http\RedirectResponse;
 
 class Tree4Controller extends Controller
@@ -15,6 +17,11 @@ class Tree4Controller extends Controller
     {
         $tree3s = Tree3::get();
         $tree4s = Tree4::orderBy('tree4_code')->get();
+
+        foreach ($tree4s as $tree4) {
+            $tree4->sub_accounts_count = $this->descendants($tree4)->count() - 1;
+        }
+
         return view('tree4.index', compact('tree3s', 'tree4s'));
     }
 
@@ -52,8 +59,48 @@ class Tree4Controller extends Controller
 
     public function destroy(Tree4 $tree4): RedirectResponse
     {
-        $tree4->delete();
+        $accounts = collect([$tree4]);
+
+        foreach ($accounts as $account) {
+            if ($this->isProtectedAccount($account)) {
+                return back()->withErrors('لا يمكن حذف الحساب «' . $this->accountName($account) . '» لأنه حساب أساسي في النظام.');
+            }
+
+            if ($account instanceof Tree4 && $account->hasUsage()) {
+                return back()->withErrors('لا يمكن حذف الحساب «' . $this->accountName($account) . '» لوجود عمليات أو سجلات مرتبطة به.');
+            }
+        }
+
+        DB::beginTransaction();
+
+        try {
+            foreach ($accounts as $account) {
+                $account->delete();
+            }
+
+            DB::commit();
+        } catch (\Exception $exception) {
+            DB::rollBack();
+            return back()->withErrors('تعذر حذف الحساب لوجود سجلات مرتبطة به.');
+        }
+
         return back()->with('success_deleted', 'Tree 4 deleted successfully.');
+    }
+
+    private function isProtectedAccount(Tree4 $tree4): bool
+    {
+        return in_array((int) $tree4->id, [3, 4, 14], true)
+            || in_array((int) $tree4->tree4_code, [310100001, 31010001, 420100001, 520100001], true);
+    }
+
+    private function accountName(Tree4 $tree4): string
+    {
+        return $tree4->tree4_name;
+    }
+
+    private function descendants(Tree4 $tree4): Collection
+    {
+        return collect([$tree4]);
     }
 
     // public function select2(Request $request): JsonResponse
