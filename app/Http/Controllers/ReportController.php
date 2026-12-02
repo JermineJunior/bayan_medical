@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Carbon\Carbon;
 use App\Models\Stock;
+use App\Models\Tree1;
+use App\Models\Tree2;
 use App\Models\Tree3;
 use App\Models\Tree4;
 use App\Models\Product;
@@ -26,48 +28,202 @@ class ReportController extends Controller
 {
     public function create_statement(): View
     {
-        $trees = Tree4::get();
+        $accounts = collect();
+
+        foreach ([
+            1 => Tree1::class,
+            2 => Tree2::class,
+            3 => Tree3::class,
+            4 => Tree4::class,
+        ] as $level => $model) {
+            $codeColumn = 'tree' . $level . '_code';
+            $nameColumn = 'tree' . $level . '_name';
+
+            $accounts = $accounts->concat(
+                $model::query()->select('id', $codeColumn, $nameColumn)->orderBy($codeColumn)->get()->map(fn($account) => (object) [
+                    'level' => $level,
+                    'id' => $account->id,
+                    'code' => $account->{$codeColumn},
+                    'name' => $account->{$nameColumn},
+                    'value' => 'tree' . $level . ':' . $account->id,
+                    'label' => '[مستوى ' . $level . '] ' . $account->{$codeColumn} . ' - ' . $account->{$nameColumn},
+                ])
+            );
+        }
+
+        $accounts = $accounts->sortBy([
+            ['level', 'asc'],
+            ['code', 'asc'],
+        ])->values();
+
         $curenceies = Curencey::get();
-        return view('report.account_statement.index', compact('trees', 'curenceies'));
+        return view('report.account_statement.index', compact('accounts', 'curenceies'));
     }
 
     public function show_statement(Request $request): View
     {
-        $tree4Id = $request->tree4 == 'عام' ? null : $request->tree4;
         $start = $request->start;
         $end = $request->end;
-        $tree4 = Tree4::find($tree4Id) ?? null;
+        $selected = $request->tree4;
         $curencey = Curencey::find($request->curencey_id);
-        $current_balance = 0;
 
-        // القيود
-        $tree4Constants = Restriction::when($tree4Id, fn($q) => $q->where('tree4_id', $tree4Id))->where('branch_id', session('branch_id'))->when($start, fn($q) => $q->whereDate('created_at', '>=', $start))->when($end, fn($q) => $q->whereDate('created_at', '<=', $end))->pluck('constant_number')->unique()->toArray();
+        $level = null;
+        $accountId = null;
+        $isGeneral = $selected === null || $selected === '' || $selected === 'عام';
 
-        $operations = Restriction::with('tree4')->whereIn('constant_number', $tree4Constants)->where('branch_id', session('branch_id'))->when($tree4Id, fn($q) => $q->where('tree4_id', $tree4Id))->when($start, fn($q) => $q->whereDate('created_at', '>=', $start))->when($end, fn($q) => $q->whereDate('created_at', '<=', $end))->orderBy('created_at', 'asc')->orderBy('id', 'asc')->get();
+        if (!$isGeneral) {
+            [$level, $accountId] = array_pad(explode(':', $selected, 2), 2, null);
+            $accountId = $accountId !== null ? (int) $accountId : null;
 
-        // الرصيد الافتتاحي
-        $madin_opening = Restriction::when($tree4Id, fn($q) => $q->where('tree4_id', $tree4Id))->where('branch_id', session('branch_id'))->when($start, fn($q) => $q->whereDate('created_at', '<', $start))->sum('madin');
-
-        $dain_opening = Restriction::when($tree4Id, fn($q) => $q->where('tree4_id', $tree4Id))->where('branch_id', session('branch_id'))->when($start, fn($q) => $q->whereDate('created_at', '<', $start))->sum('dain');
-
-        $blance = $madin_opening - $dain_opening;
-        foreach ($operations as $operation) {
-            // قيمة المدين والدائن
-            $madin_value = $operation->dain == 0 ? $operation->madin : 0;
-            $dain_value = $operation->madin == 0 ? $operation->dain : 0;
-
-            // فرق العملية وتحديث الرصيد
-            $difference = $madin_value - $dain_value;
-            $current_balance += $difference;
-
-            // إضافة الحقول للحلقة
-            $operation->madin_value = $madin_value;
-            $operation->dain_value = $dain_value;
-            $operation->balance = $current_balance;
-            // $operation->tree4_id = $
+            if (!in_array($level, ['tree1', 'tree2', 'tree3', 'tree4'], true) || !$accountId) {
+                $isGeneral = true;
+                $level = null;
+                $accountId = null;
+            }
         }
 
-        return view('report.account_statement.show', compact('operations', 'start', 'end', 'blance', 'tree4', 'curencey'));
+        // جمع حسابات المستوى الرابع التابعة للحساب المختار
+        $tree4Query = Tree4::query();
+
+        if (!$isGeneral) {
+            if ($level === 'tree1') {
+                $tree4Query->whereHas('tree3.tree2', fn($q) => $q->where('tree1_id', $accountId));
+            } elseif ($level === 'tree2') {
+                $tree4Query->whereHas('tree3', fn($q) => $q->where('tree2_id', $accountId));
+            } elseif ($level === 'tree3') {
+                $tree4Query->where('tree3_id', $accountId);
+            } else {
+                $tree4Query->where('id', $accountId);
+            }
+        }
+
+        $tree4Ids = $tree4Query->pluck('id')->all();
+
+        $isTree4 = $level === 'tree4';
+        $summary = !$isTree4 && !$request->boolean('detailed');
+
+        $tree4 = null;
+        $accountName = 'عام';
+        $accountLevel = null;
+
+        if (!$isGeneral) {
+            $accountLevel = (int) substr($level, 4);
+
+            if ($level === 'tree1') {
+                $accountName = Tree1::find($accountId)->tree1_name ?? 'عام';
+            } elseif ($level === 'tree2') {
+                $accountName = Tree2::find($accountId)->tree2_name ?? 'عام';
+            } elseif ($level === 'tree3') {
+                $accountName = Tree3::find($accountId)->tree3_name ?? 'عام';
+            } else {
+                $tree4 = Tree4::find($accountId);
+                $accountName = $tree4->tree4_name ?? 'عام';
+            }
+        }
+
+        // الرصيد الافتتاحي
+        $madin_opening = Restriction::whereIn('tree4_id', $tree4Ids)
+            ->where('branch_id', session('branch_id'))
+            ->when($start, fn($q) => $q->whereDate('date', '<', $start))
+            ->sum('madin');
+
+        $dain_opening = Restriction::whereIn('tree4_id', $tree4Ids)
+            ->where('branch_id', session('branch_id'))
+            ->when($start, fn($q) => $q->whereDate('date', '<', $start))
+            ->sum('dain');
+
+        $blance = $madin_opening - $dain_opening;
+
+        $operations = collect();
+        $summaryRows = collect();
+        $summaryTotals = (object) [
+            'opening' => 0,
+            'madin' => 0,
+            'dain' => 0,
+            'closing' => 0,
+        ];
+        $total_madin = 0;
+        $total_dain = 0;
+        $closing = $blance;
+
+        if ($summary) {
+            // ملخص: صف واحد لكل حساب مستوى رابع باستعلام واحد مجمّع
+            $summaryRows = Restriction::query()
+                ->join('tree4s', 'tree4s.id', '=', 'restrictions.tree4_id')
+                ->whereIn('restrictions.tree4_id', $tree4Ids)
+                ->where('restrictions.branch_id', session('branch_id'))
+                ->when($end, fn($q) => $q->whereDate('restrictions.date', '<=', $end))
+                ->selectRaw(
+                    'restrictions.tree4_id,
+                    tree4s.tree4_code,
+                    tree4s.tree4_name,
+                    COALESCE(SUM(CASE WHEN restrictions.date < ? THEN restrictions.madin ELSE 0 END), 0) as opening_madin,
+                    COALESCE(SUM(CASE WHEN restrictions.date < ? THEN restrictions.dain ELSE 0 END), 0) as opening_dain,
+                    COALESCE(SUM(CASE WHEN restrictions.date >= ? AND restrictions.date <= ? THEN restrictions.madin ELSE 0 END), 0) as period_madin,
+                    COALESCE(SUM(CASE WHEN restrictions.date >= ? AND restrictions.date <= ? THEN restrictions.dain ELSE 0 END), 0) as period_dain',
+                    [$start, $start, $start, $end, $start, $end]
+                )
+                ->groupBy('restrictions.tree4_id', 'tree4s.tree4_code', 'tree4s.tree4_name')
+                ->orderBy('tree4s.tree4_code')
+                ->get()
+                ->map(function ($row) {
+                    $row->opening_balance = (float) $row->opening_madin - (float) $row->opening_dain;
+                    $row->period_madin = (float) $row->period_madin;
+                    $row->period_dain = (float) $row->period_dain;
+                    $row->closing_balance = $row->opening_balance + $row->period_madin - $row->period_dain;
+
+                    return $row;
+                })
+                ->filter(fn($row) => abs($row->opening_balance) >= 0.005 || abs($row->period_madin) >= 0.005 || abs($row->period_dain) >= 0.005)
+                ->values();
+
+            $summaryTotals = (object) [
+                'opening' => $summaryRows->sum('opening_balance'),
+                'madin' => $summaryRows->sum('period_madin'),
+                'dain' => $summaryRows->sum('period_dain'),
+                'closing' => $summaryRows->sum('closing_balance'),
+            ];
+        } else {
+            $operations = Restriction::with('tree4')
+                ->whereIn('tree4_id', $tree4Ids)
+                ->where('branch_id', session('branch_id'))
+                ->when($start, fn($q) => $q->whereDate('date', '>=', $start))
+                ->when($end, fn($q) => $q->whereDate('date', '<=', $end))
+                ->orderBy('date', 'asc')
+                ->orderBy('id', 'asc')
+                ->get();
+
+            $current_balance = $blance;
+            foreach ($operations as $operation) {
+                $current_balance += $operation->madin - $operation->dain;
+
+                $operation->madin_value = $operation->madin;
+                $operation->dain_value = $operation->dain;
+                $operation->balance = $current_balance;
+            }
+
+            $total_madin = $operations->sum('madin');
+            $total_dain = $operations->sum('dain');
+            $closing = $blance + $total_madin - $total_dain;
+        }
+
+        return view('report.account_statement.show', compact(
+            'operations',
+            'start',
+            'end',
+            'blance',
+            'tree4',
+            'curencey',
+            'accountName',
+            'accountLevel',
+            'summary',
+            'isTree4',
+            'summaryRows',
+            'summaryTotals',
+            'total_madin',
+            'total_dain',
+            'closing'
+        ));
     }
 
     public function journal(): View
